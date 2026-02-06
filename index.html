@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NIST CSF 1.1 Self-Assessment Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --sidebar-w: 272px;
+  --bg: #0c0c10;
+  --bg-elevated: #141419;
+  --bg-card: #1a1a22;
+  --bg-card-hover: #1e1e28;
+  --bg-surface: #222230;
+  --border: rgba(255,255,255,0.06);
+  --border-strong: rgba(255,255,255,0.1);
+  --text: #e8e8ed;
+  --text-secondary: #b0b0c4;
+  --text-muted: #7d7d96;
+  --accent: #6c5ce7;
+  --accent-glow: rgba(108,92,231,0.3);
+  --fn-identify: #4facfe;
+  --fn-protect: #00e676;
+  --fn-detect: #ff9100;
+  --fn-respond: #ff5252;
+  --fn-recover: #b388ff;
+  --sc-0: #ff4757;
+  --sc-1: #ffa502;
+  --sc-2: #eccc68;
+  --sc-3: #2ed573;
+  --sc-na: #57606f;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow: 0 2px 8px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.4), 0 2px 8px rgba(0,0,0,0.3);
+  --font: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'JetBrains Mono', 'SF Mono', monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+html { font-size: 14px; }
+body {
+  font-family: var(--font); background: var(--bg); color: var(--text);
+  display: flex; min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.18); }
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-w); min-width: var(--sidebar-w);
+  background: linear-gradient(180deg, #111118 0%, #0d0d12 100%);
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+  transition: transform .4s var(--ease);
+  border-right: 1px solid var(--border);
+}
+.sidebar-header {
+  padding: 28px 24px 20px; border-bottom: 1px solid var(--border);
+  position: relative; overflow: hidden;
+}
+.sidebar-header::before {
+  content: ''; position: absolute; top: -40px; right: -40px;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+  opacity: 0.4; pointer-events: none;
+}
+.sidebar-header .logo-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 4px 10px 4px 4px; border-radius: 6px;
+  background: rgba(108,92,231,0.12); border: 1px solid rgba(108,92,231,0.2);
+  font-family: var(--mono); font-size: 0.7rem; font-weight: 600;
+  color: #a29bfe; letter-spacing: 0.05em; margin-bottom: 12px;
+  text-transform: uppercase;
+}
+.sidebar-header .logo-badge .badge-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: #6c5ce7;
+  box-shadow: 0 0 8px var(--accent-glow);
+  animation: pulse-dot 2.5s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; box-shadow: 0 0 6px var(--accent-glow); }
+  50% { opacity: 0.5; box-shadow: 0 0 12px var(--accent-glow); }
+}
+.sidebar-header h1 {
+  font-size: 1.15rem; color: #fff; line-height: 1.35;
+  font-weight: 700; letter-spacing: -0.01em;
+}
+.sidebar-header p {
+  font-size: 0.72rem; color: var(--text-muted); margin-top: 4px;
+  letter-spacing: 0.02em;
+}
+.sidebar-nav { flex: 1; padding: 12px 10px; overflow-y: auto; }
+.sidebar-nav button {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 11px 14px; background: none; border: none; color: var(--text-secondary);
+  font: inherit; font-size: 0.88rem; font-weight: 500; cursor: pointer; text-align: left;
+  border-radius: 8px; transition: all .2s var(--ease); margin-bottom: 2px;
+  position: relative;
+}
+.sidebar-nav button:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+.sidebar-nav button.active {
+  background: rgba(108,92,231,0.1); color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(108,92,231,0.2);
+}
+.sidebar-nav button.active::before {
+  content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 20px; background: #6c5ce7; border-radius: 0 3px 3px 0;
+}
+.sidebar-nav button .icon {
+  font-size: 1.1rem; width: 22px; text-align: center; flex-shrink: 0;
+  opacity: 0.7;
+}
+.sidebar-nav button.active .icon { opacity: 1; }
+.sidebar-footer {
+  padding: 16px 20px; border-top: 1px solid var(--border);
+  font-size: 0.72rem;
+}
+.sidebar-footer .last-saved { color: var(--text-muted); margin-bottom: 10px; font-family: var(--mono); font-size: 0.65rem; }
+.sidebar-footer .btn-clear {
+  background: rgba(255,71,87,0.08); border: 1px solid rgba(255,71,87,0.15);
+  color: #ff6b6b; padding: 7px 12px; border-radius: 6px; cursor: pointer;
+  font: inherit; font-size: 0.72rem; font-weight: 500; width: 100%;
+  transition: all .2s;
+}
+.sidebar-footer .btn-clear:hover { background: rgba(255,71,87,0.15); border-color: rgba(255,71,87,0.3); }
+.hamburger {
+  display: none; position: fixed; top: 12px; left: 12px; z-index: 200;
+  background: var(--bg-card); color: #fff; border: 1px solid var(--border-strong);
+  padding: 8px 12px; border-radius: 8px; font-size: 1.2rem; cursor: pointer;
+  backdrop-filter: blur(12px);
+}
+
+/* Main */
+.main {
+  margin-left: var(--sidebar-w); flex: 1; padding: 32px 40px; min-width: 0;
+  background: var(--bg);
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(108,92,231,0.03) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(79,172,254,0.02) 0%, transparent 50%);
+}
+.main-inner { max-width: 1120px; margin: 0 auto; }
+
+/* Page headings */
+.page-title {
+  font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em;
+  margin-bottom: 8px; color: #fff;
+}
+.page-subtitle {
+  font-size: 0.88rem; color: var(--text-secondary);
+  margin-bottom: 28px; line-height: 1.5; max-width: 640px;
+}
+
+/* Views */
+.view { display: none; animation: fadeUp .4s var(--ease) both; }
+.view.active { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Cards */
+.card {
+  background: var(--bg-card); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow); padding: 24px; margin-bottom: 16px;
+  border: 1px solid var(--border);
+  transition: border-color .2s;
+}
+.card:hover { border-color: var(--border-strong); }
+.card h2 { font-size: 1.2rem; margin-bottom: 14px; font-weight: 600; color: #fff; }
+.card h3 {
+  font-size: 1rem; margin-bottom: 10px; font-weight: 600; color: #fff;
+  display: flex; align-items: center; gap: 8px;
+}
+.card h3::before {
+  content: ''; display: inline-block; width: 3px; height: 16px;
+  background: var(--accent); border-radius: 2px; flex-shrink: 0;
+}
+
+/* Form */
+.form-group { margin-bottom: 16px; }
+.form-group label {
+  display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.82rem;
+  color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em;
+}
+.form-group input, .form-group textarea, .form-group select {
+  width: 100%; padding: 10px 14px; border: 1px solid var(--border-strong);
+  border-radius: 8px; font: inherit; font-size: 0.92rem;
+  background: var(--bg-elevated); color: var(--text);
+  transition: all .2s;
+}
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.form-group input::placeholder, .form-group textarea::placeholder {
+  color: var(--text-muted);
+}
+.form-row { display: flex; gap: 20px; }
+.form-row .form-group { flex: 1; }
+
+/* Assessment */
+.function-section { margin-bottom: 20px; }
+.function-header {
+  display: flex; align-items: center; gap: 14px; padding: 14px 20px;
+  border-radius: var(--radius); color: #fff; cursor: pointer;
+  user-select: none; font-size: 1.05rem; font-weight: 700;
+  transition: all .2s var(--ease); letter-spacing: -0.01em;
+  position: relative; overflow: hidden;
+}
+.function-header::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, transparent 50%);
+  pointer-events: none;
+}
+.function-header:hover { filter: brightness(1.1); }
+.function-header .fn-arrow { transition: transform .3s var(--ease); font-size: 0.8rem; opacity: 0.7; }
+.function-header.collapsed .fn-arrow { transform: rotate(-90deg); }
+.function-body { padding: 0; }
+.function-body.collapsed { display: none; }
+
+.category-section { margin: 8px 0; }
+.category-header {
+  display: flex; align-items: center; gap: 10px; padding: 11px 16px;
+  background: var(--bg-surface); border: 1px solid var(--border);
+  border-radius: 8px; cursor: pointer; user-select: none;
+  font-weight: 600; font-size: 0.88rem; color: var(--text);
+  transition: all .2s;
+}
+.category-header:hover { background: var(--bg-card-hover); border-color: var(--border-strong); }
+.category-header .cat-arrow { transition: transform .3s var(--ease); font-size: 0.7rem; opacity: 0.5; }
+.category-header.collapsed .cat-arrow { transform: rotate(-90deg); }
+.category-body { padding: 0; }
+.category-body.collapsed { display: none; }
+
+.subcat-card {
+  background: var(--bg-card); border-radius: var(--radius);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2); border: 1px solid var(--border);
+  padding: 16px 18px; margin: 6px 0;
+  border-left: 3px solid #555;
+  transition: all .25s var(--ease);
+}
+.subcat-card:hover { border-color: var(--border-strong); background: var(--bg-card-hover); }
+.subcat-card.not-applicable { opacity: .35; }
+.subcat-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+.subcat-id {
+  font-family: var(--mono); font-weight: 700; font-size: 0.82rem;
+  white-space: nowrap; padding: 2px 8px; border-radius: 4px;
+  background: rgba(255,255,255,0.05);
+}
+.subcat-desc { flex: 1; min-width: 200px; font-size: 0.88rem; line-height: 1.55; color: var(--text-secondary); }
+
+.subcat-controls { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; align-items: flex-start; }
+.control-group { display: flex; flex-direction: column; gap: 5px; }
+.control-group .cg-label {
+  font-family: var(--mono); font-size: 0.62rem; font-weight: 600;
+  text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.06em;
+}
+.score-btns { display: flex; gap: 3px; }
+.score-btn {
+  padding: 5px 11px; border: 1px solid var(--border-strong);
+  background: var(--bg-surface); cursor: pointer; color: var(--text-secondary);
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 500;
+  transition: all .2s var(--ease); border-radius: 6px; min-width: 36px; text-align: center;
+}
+.score-btn:hover { background: rgba(255,255,255,0.08); color: var(--text); border-color: rgba(255,255,255,0.15); }
+.score-btn.selected { font-weight: 700; border-color: transparent; }
+.score-btn.selected[data-val="0"] { background: var(--sc-0); color: #fff; box-shadow: 0 0 12px rgba(255,71,87,0.3); }
+.score-btn.selected[data-val="1"] { background: var(--sc-1); color: #1a1a22; box-shadow: 0 0 12px rgba(255,165,2,0.3); }
+.score-btn.selected[data-val="2"] { background: var(--sc-2); color: #1a1a22; box-shadow: 0 0 12px rgba(236,204,104,0.3); }
+.score-btn.selected[data-val="3"] { background: var(--sc-3); color: #1a1a22; box-shadow: 0 0 12px rgba(46,213,115,0.3); }
+.score-btn.selected[data-val="na"] { background: var(--sc-na); color: #fff; }
+
+.subcat-extra { margin-top: 10px; }
+.toggle-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.applicable-toggle {
+  display: flex; align-items: center; gap: 6px; font-size: 0.8rem;
+  cursor: pointer; color: var(--text-secondary);
+}
+.applicable-toggle input { cursor: pointer; accent-color: var(--accent); }
+.collapsible-toggle {
+  background: none; border: none; color: var(--accent); cursor: pointer;
+  font: inherit; font-size: 0.78rem; padding: 3px 0; font-weight: 500;
+  opacity: 0.8; transition: opacity .2s;
+}
+.collapsible-toggle:hover { opacity: 1; }
+.collapsible-content {
+  display: none; margin-top: 8px; padding: 12px 14px;
+  background: var(--bg-elevated); border: 1px solid var(--border);
+  border-radius: 8px; font-size: 0.82rem; line-height: 1.6;
+  color: var(--text-secondary);
+}
+.collapsible-content.open { display: block; }
+.collapsible-content strong { color: var(--text); }
+
+.subcat-notes textarea {
+  width: 100%; min-height: 38px; padding: 8px 12px;
+  border: 1px solid var(--border-strong); border-radius: 8px;
+  font: inherit; font-size: 0.82rem; resize: vertical; margin-top: 6px;
+  background: var(--bg-elevated); color: var(--text);
+}
+.subcat-notes textarea:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.subcat-notes textarea::placeholder { color: var(--text-muted); }
+.priority-select {
+  padding: 5px 10px; border: 1px solid var(--border-strong);
+  border-radius: 6px; font: inherit; font-size: 0.8rem;
+  background: var(--bg-surface); color: var(--text);
+  cursor: pointer;
+}
+.priority-select:focus { outline: none; border-color: var(--accent); }
+
+/* Tier Assessment */
+.tier-dimension { margin-bottom: 24px; }
+.tier-option {
+  display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  margin: 8px 0; cursor: pointer; background: var(--bg-elevated);
+  transition: all .25s var(--ease);
+}
+.tier-option:hover { background: var(--bg-card-hover); border-color: var(--border-strong); }
+.tier-option.selected {
+  border-color: var(--accent); background: rgba(108,92,231,0.06);
+  box-shadow: 0 0 0 1px rgba(108,92,231,0.15), 0 0 20px rgba(108,92,231,0.08);
+}
+.tier-option input[type="radio"] { margin-top: 3px; flex-shrink: 0; accent-color: var(--accent); }
+.tier-option .tier-label { font-weight: 700; white-space: nowrap; font-size: 0.88rem; }
+.tier-option .tier-desc { font-size: 0.85rem; line-height: 1.5; color: var(--text-secondary); }
+
+/* Dashboard */
+.dashboard-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px; margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--bg-card); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow); padding: 20px; text-align: center;
+  border: 1px solid var(--border); position: relative; overflow: hidden;
+}
+.stat-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--fn-identify) 100%);
+  opacity: 0.6;
+}
+.stat-card .stat-value {
+  font-family: var(--mono); font-size: 2.2rem; font-weight: 700; color: #fff;
+  letter-spacing: -0.02em;
+}
+.stat-card .stat-label { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
+.fn-summary-card {
+  display: flex; align-items: center; gap: 16px; background: var(--bg-card);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  padding: 14px 18px; margin-bottom: 8px;
+  transition: all .2s;
+}
+.fn-summary-card:hover { border-color: var(--border-strong); }
+.fn-summary-card .fn-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.fn-summary-card .fn-name {
+  font-weight: 700; min-width: 80px; font-size: 0.9rem;
+}
+.fn-summary-card .fn-stats {
+  flex: 1; display: flex; gap: 18px; flex-wrap: wrap;
+  font-size: 0.82rem; color: var(--text-secondary);
+}
+.fn-summary-card .fn-stats span { white-space: nowrap; }
+.fn-summary-card .fn-stats strong { color: var(--text); }
+.fn-bar-container { flex: 1; min-width: 120px; }
+.fn-bar-bg {
+  background: var(--bg-surface); border-radius: 6px; height: 8px;
+  position: relative; overflow: hidden;
+}
+.fn-bar-fill { height: 100%; border-radius: 6px; transition: width .5s var(--ease); }
+
+.radar-container { display: flex; justify-content: center; margin: 24px 0; }
+.radar-container svg { max-width: 100%; }
+
+.gap-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.gap-table th {
+  text-align: left; padding: 10px 14px;
+  background: var(--bg-surface); color: var(--text-muted);
+  border-bottom: 1px solid var(--border-strong);
+  font-family: var(--mono); font-size: 0.72rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.gap-table td {
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+.gap-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+.cat-bars-section { margin-bottom: 14px; }
+.cat-bar-row { display: flex; align-items: center; gap: 10px; margin: 5px 0; font-size: 0.8rem; }
+.cat-bar-label {
+  width: 140px; text-align: right; flex-shrink: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--mono); font-size: 0.72rem; color: var(--text-secondary);
+}
+.cat-bar-track {
+  flex: 1; height: 10px; background: var(--bg-surface);
+  border-radius: 5px; position: relative; overflow: hidden;
+}
+.cat-bar-current { position: absolute; top: 0; left: 0; height: 100%; border-radius: 5px; opacity: .85; }
+.cat-bar-target {
+  position: absolute; top: 0; left: 0; height: 100%; border-radius: 5px;
+  border: 2px solid; background: transparent;
+}
+.cat-bar-vals {
+  width: 70px; flex-shrink: 0; font-family: var(--mono);
+  font-size: 0.7rem; color: var(--text-muted);
+}
+
+/* Export */
+.export-section .btn {
+  display: inline-flex; align-items: center; gap: 10px; padding: 13px 28px;
+  background: var(--accent); color: #fff; border: none; border-radius: 8px;
+  font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer;
+  margin-right: 12px; margin-bottom: 12px;
+  transition: all .2s var(--ease);
+  box-shadow: 0 2px 12px var(--accent-glow);
+}
+.export-section .btn:hover { filter: brightness(1.15); transform: translateY(-1px); box-shadow: 0 4px 20px var(--accent-glow); }
+.export-section .btn-outline {
+  background: transparent; color: var(--accent);
+  border: 1px solid rgba(108,92,231,0.3); box-shadow: none;
+}
+.export-section .btn-outline:hover {
+  background: rgba(108,92,231,0.08); border-color: rgba(108,92,231,0.5);
+  box-shadow: none; transform: translateY(-1px);
+}
+
+/* Score legend */
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0; }
+.legend-item {
+  display: flex; align-items: center; gap: 8px; font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+.legend-dot { width: 12px; height: 12px; border-radius: 4px; }
+
+/* How to use list */
+.how-to-list {
+  list-style: none; counter-reset: how-to;
+  padding: 0;
+}
+.how-to-list > li {
+  counter-increment: how-to; position: relative;
+  padding-left: 36px; margin-bottom: 16px;
+  font-size: 0.9rem; line-height: 1.65; color: var(--text-secondary);
+}
+.how-to-list > li::before {
+  content: counter(how-to);
+  position: absolute; left: 0; top: 1px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: rgba(108,92,231,0.12); border: 1px solid rgba(108,92,231,0.25);
+  color: #a29bfe; font-family: var(--mono); font-size: 0.72rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.how-to-list > li strong { color: var(--text); }
+.how-to-list ul {
+  list-style: none; margin-top: 8px; padding: 0;
+}
+.how-to-list ul li {
+  position: relative; padding-left: 18px; margin-bottom: 6px;
+  font-size: 0.85rem; color: var(--text-muted);
+}
+.how-to-list ul li::before {
+  content: ''; position: absolute; left: 4px; top: 8px;
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--text-muted); opacity: 0.5;
+}
+.how-to-list ul li strong { color: var(--text-secondary); }
+
+.local-note {
+  margin-top: 14px; font-size: 0.8rem; color: var(--text-muted);
+  padding: 10px 14px; background: var(--bg-elevated);
+  border: 1px solid var(--border); border-radius: 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+.local-note::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--sc-3); flex-shrink: 0;
+  box-shadow: 0 0 6px rgba(46,213,115,0.4);
+}
+
+/* Responsive */
+@media (max-width: 800px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .hamburger { display: block; }
+  .main { margin-left: 0; padding: 20px 16px; padding-top: 56px; }
+  .form-row { flex-direction: column; gap: 0; }
+  .subcat-controls { flex-direction: column; }
+}
+
+/* Print */
+@media print {
+  .sidebar, .hamburger, .sidebar-footer, .export-section .btn { display: none !important; }
+  .main { margin-left: 0 !important; padding: 0 !important; }
+  .main-inner { max-width: 100% !important; }
+  .view { display: block !important; page-break-inside: avoid; }
+  .function-body, .category-body, .collapsible-content { display: block !important; }
+  .function-body.collapsed, .category-body.collapsed { display: block !important; }
+  .card, .subcat-card, .stat-card, .fn-summary-card {
+    box-shadow: none !important; border: 1px solid #ddd; break-inside: avoid;
+    background: #fff !important; color: #222 !important;
+  }
+  body { background: #fff !important; color: #222 !important; }
+  .subcat-card { page-break-inside: avoid; }
+  .page-title, .card h2, .card h3 { color: #111 !important; }
+  .stat-card .stat-value { color: #111 !important; }
+}
+
+/* Accessibility focus */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+
+<button class="hamburger" aria-label="Open navigation menu" onclick="document.querySelector('.sidebar').classList.toggle('open')">&#9776;</button>
+
+<nav class="sidebar" role="navigation" aria-label="Main navigation">
+  <div class="sidebar-header">
+    <div class="logo-badge"><span class="badge-dot"></span> NIST CSF 1.1</div>
+    <h1>Cybersecurity<br>Self-Assessment</h1>
+    <p>Framework Evaluation Tool</p>
+  </div>
+  <div class="sidebar-nav" role="tablist">
+    <button role="tab" class="active" data-view="overview" aria-selected="true"><span class="icon">&#9776;</span> Overview</button>
+    <button role="tab" data-view="assessment" aria-selected="false"><span class="icon">&#9745;</span> Assessment</button>
+    <button role="tab" data-view="tiers" aria-selected="false"><span class="icon">&#9650;</span> Tier Assessment</button>
+    <button role="tab" data-view="dashboard" aria-selected="false"><span class="icon">&#9673;</span> Dashboard</button>
+    <button role="tab" data-view="export" aria-selected="false"><span class="icon">&#8681;</span> Export</button>
+  </div>
+  <div class="sidebar-footer">
+    <div class="last-saved" id="lastSaved">Not yet saved</div>
+    <button class="btn-clear" id="btnClear">Clear All Data</button>
+  </div>
+</nav>
+
+<div class="main">
+<div class="main-inner">
+
+<!-- ==================== OVERVIEW ==================== -->
+<div class="view active" id="view-overview" role="tabpanel">
+  <h2 class="page-title">Self-Assessment Overview</h2>
+  <p class="page-subtitle">Evaluate your organization's cybersecurity posture against the NIST Cybersecurity Framework 1.1 standard across 108 subcategories.</p>
+
+  <div class="card">
+    <h3>Organization Information</h3>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="orgName">Organization Name</label>
+        <input type="text" id="orgName" placeholder="e.g., Acme Startup Inc.">
+      </div>
+      <div class="form-group">
+        <label for="assessorName">Assessor Name</label>
+        <input type="text" id="assessorName" placeholder="e.g., Jane Doe, CTO">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="assessDate">Assessment Date</label>
+        <input type="date" id="assessDate">
+      </div>
+      <div class="form-group"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>How to Use This Tool</h3>
+    <ol class="how-to-list">
+      <li><strong>Fill in Organization Info</strong> above &mdash; this will appear on your exported reports.</li>
+      <li>Go to the <strong>Assessment</strong> tab and score each of the 108 NIST CSF subcategories:
+        <ul>
+          <li>Set a <strong>Current Score</strong> (where you are now) and a <strong>Target Score</strong> (where you want to be).</li>
+          <li>Mark items as <strong>N/A</strong> or toggle <strong>Applicable</strong> off for items that don't apply.</li>
+          <li>Use the <strong>Priority</strong> dropdown to flag what to tackle first.</li>
+          <li>Add <strong>Notes</strong> with evidence, planned actions, or comments for review.</li>
+        </ul>
+      </li>
+      <li>Complete the <strong>Tier Assessment</strong> to evaluate your overall implementation maturity across three dimensions.</li>
+      <li>Review the <strong>Dashboard</strong> for a visual summary of gaps, maturity, and areas needing attention.</li>
+      <li>Use <strong>Export</strong> to download a CSV or print a report for stakeholder review.</li>
+    </ol>
+    <div class="local-note">All data is stored locally in your browser. Nothing is sent to any server.</div>
+  </div>
+
+  <div class="card">
+    <h3>Scoring Legend</h3>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--sc-0)"></div> 0 &mdash; Not Implemented</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--sc-1)"></div> 1 &mdash; Partially Implemented</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--sc-2)"></div> 2 &mdash; Largely Implemented</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--sc-3)"></div> 3 &mdash; Fully Implemented</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--sc-na)"></div> N/A &mdash; Not Applicable</div>
+    </div>
+    <h3 style="margin-top:18px;">Function Colors</h3>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--fn-identify)"></div> Identify (ID)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--fn-protect)"></div> Protect (PR)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--fn-detect)"></div> Detect (DE)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--fn-respond)"></div> Respond (RS)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--fn-recover)"></div> Recover (RC)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ASSESSMENT ==================== -->
+<div class="view" id="view-assessment" role="tabpanel">
+  <h2 class="page-title">NIST CSF 1.1 Assessment</h2>
+  <p class="page-subtitle">Score all 108 subcategories across the 5 core Functions. Click function or category headers to expand/collapse.</p>
+  <div id="assessmentContainer"></div>
+</div>
+
+<!-- ==================== TIER ASSESSMENT ==================== -->
+<div class="view" id="view-tiers" role="tabpanel">
+  <h2 class="page-title">Implementation Tier Assessment</h2>
+  <p class="page-subtitle">Evaluate your organization's approach to managing cybersecurity risk across three dimensions. Select the tier (1-4) that best describes your current state.</p>
+  <div id="tierContainer"></div>
+</div>
+
+<!-- ==================== DASHBOARD ==================== -->
+<div class="view" id="view-dashboard" role="tabpanel">
+  <h2 class="page-title">Dashboard</h2>
+  <p class="page-subtitle">Visual summary of your assessment progress, maturity levels, and areas requiring attention.</p>
+  <div id="dashboardContainer"></div>
+</div>
+
+<!-- ==================== EXPORT ==================== -->
+<div class="view" id="view-export" role="tabpanel">
+  <h2 class="page-title">Export &amp; Print</h2>
+  <p class="page-subtitle">Download your assessment data or generate a printable report for stakeholder review.</p>
+  <div class="card export-section">
+    <h3>Export Assessment Data</h3>
+    <p style="margin-bottom:16px;font-size:.88rem;color:var(--text-secondary);">Download your complete assessment as a CSV file or generate a print-friendly report.</p>
+    <button class="btn" id="btnExportCSV">&#128196; Export to CSV</button>
+    <button class="btn btn-outline" id="btnPrint">&#128424; Print Report</button>
+  </div>
+  <div class="card">
+    <h3>What's Included in the CSV</h3>
+    <ul style="margin-left:18px;line-height:2;font-size:.88rem;color:var(--text-secondary);">
+      <li>Organization name, assessor, and date as header metadata</li>
+      <li>All 108 subcategories with: Function, Category, ID, Description, Current Score, Target Score, Gap, Priority, Applicable, Notes</li>
+    </ul>
+  </div>
+</div>
+
+</div><!-- /main-inner -->
+</div><!-- /main -->
+
+<script>
+// =====================================================================
+// NIST CSF 1.1 DATA - ALL 108 SUBCATEGORIES
+// =====================================================================
+const CSF_DATA = [
+  {
+    id: "ID", name: "Identify", color: "#4facfe",
+    categories: [
+      {
+        id: "ID.AM", name: "Asset Management",
+        subcategories: [
+          { id: "ID.AM-1", desc: "Physical devices and systems within the organization are inventoried", refs: "NIST SP 800-53 Rev. 4: CM-8, PM-5", hint: "Start with a simple spreadsheet listing all laptops, phones, servers, and cloud instances. Include serial numbers and who has each device." },
+          { id: "ID.AM-2", desc: "Software platforms and applications within the organization are inventoried", refs: "NIST SP 800-53 Rev. 4: CM-8, PM-5", hint: "Document your tech stack - cloud services (AWS, GCP, etc.), SaaS tools, and installed software. A shared spreadsheet or wiki page works fine." },
+          { id: "ID.AM-3", desc: "Organizational communication and data flows are mapped", refs: "NIST SP 800-53 Rev. 4: AC-4, CA-3, CA-9, PL-8", hint: "Draw a simple diagram showing how data moves: users to app, app to database, third-party integrations. A whiteboard photo or draw.io diagram is a great start." },
+          { id: "ID.AM-4", desc: "External information systems are catalogued", refs: "NIST SP 800-53 Rev. 4: AC-20, SA-9", hint: "List all external services and APIs your product connects to (payment processors, analytics, email providers, etc.)." },
+          { id: "ID.AM-5", desc: "Resources (e.g., hardware, devices, data, time, personnel, and software) are prioritized based on their classification, criticality, and business value", refs: "NIST SP 800-53 Rev. 4: CP-2, RA-2, SA-14, SC-6", hint: "Identify your crown jewels: what data/systems would hurt most if lost? Rank your assets as critical, important, or standard." },
+          { id: "ID.AM-6", desc: "Cybersecurity roles and responsibilities for the entire workforce and third-party stakeholders (e.g., suppliers, customers, partners) are established", refs: "NIST SP 800-53 Rev. 4: CP-2, PS-7, PM-11", hint: "At a 5-person startup, the CTO often owns security. Document who is responsible for what - even a one-page RACI chart helps." }
+        ]
+      },
+      {
+        id: "ID.BE", name: "Business Environment",
+        subcategories: [
+          { id: "ID.BE-1", desc: "The organization's role in the supply chain is identified and communicated", refs: "NIST SP 800-53 Rev. 4: CP-2, SA-12, SA-14", hint: "Understand where your product/service fits for your customers. Are you a critical dependency? Document this for investor and customer conversations." },
+          { id: "ID.BE-2", desc: "The organization's place in critical infrastructure and its industry sector is identified and communicated", refs: "NIST SP 800-53 Rev. 4: PM-8", hint: "Know your industry sector (healthcare, fintech, etc.) and whether you touch critical infrastructure. This drives compliance requirements." },
+          { id: "ID.BE-3", desc: "Priorities for organizational mission, objectives, and activities are established and communicated", refs: "NIST SP 800-53 Rev. 4: PM-11, SA-14", hint: "Your mission statement and business priorities should be clear to all 5 team members. Security priorities should align with business goals." },
+          { id: "ID.BE-4", desc: "Dependencies and critical functions for delivery of critical services are established", refs: "NIST SP 800-53 Rev. 4: CP-8, PE-9, PE-11, PM-8, SA-14", hint: "What must stay running for your product to work? List your critical dependencies (cloud provider, database, payment system, etc.)." },
+          { id: "ID.BE-5", desc: "Resilience requirements to support delivery of critical services are established for all operating states (e.g. under duress/attack, during recovery, normal operations)", refs: "NIST SP 800-53 Rev. 4: CP-2, CP-11, SA-14", hint: "Define basic uptime expectations and what 'good enough' looks like during an incident. Even informal SLAs help guide decisions." }
+        ]
+      },
+      {
+        id: "ID.GV", name: "Governance",
+        subcategories: [
+          { id: "ID.GV-1", desc: "Organizational cybersecurity policy is established and communicated", refs: "NIST SP 800-53 Rev. 4: PM-1, PS-7", hint: "Write a short (1-2 page) security policy covering acceptable use, passwords, and data handling. Share it with all team members." },
+          { id: "ID.GV-2", desc: "Cybersecurity roles and responsibilities are coordinated and aligned with internal roles and external partners", refs: "NIST SP 800-53 Rev. 4: PM-1, PM-2, PS-7", hint: "Make sure everyone knows who to contact for security issues. At a startup, this is often the CTO plus one backup." },
+          { id: "ID.GV-3", desc: "Legal and regulatory requirements regarding cybersecurity, including privacy and civil liberties obligations, are understood and managed", refs: "NIST SP 800-53 Rev. 4: PM-9", hint: "Know your regulatory landscape: GDPR if you have EU users, HIPAA for health data, SOC 2 if customers ask. List what applies to you." },
+          { id: "ID.GV-4", desc: "Governance and risk management processes address cybersecurity risks", refs: "NIST SP 800-53 Rev. 4: PM-9, PM-11", hint: "Include cybersecurity as a standing topic in leadership meetings. Even a monthly 15-minute check-in counts." }
+        ]
+      },
+      {
+        id: "ID.RA", name: "Risk Assessment",
+        subcategories: [
+          { id: "ID.RA-1", desc: "Asset vulnerabilities are identified and documented", refs: "NIST SP 800-53 Rev. 4: CA-2, CA-7, CA-8, RA-3, RA-5, SA-5, SA-11, SI-2, SI-4, SI-5", hint: "Run basic vulnerability scans on your infrastructure (many free tools exist like OWASP ZAP). Keep a list of known issues and their status." },
+          { id: "ID.RA-2", desc: "Cyber threat intelligence is received from information sharing forums and sources", refs: "NIST SP 800-53 Rev. 4: PM-15, PM-16, SI-5", hint: "Subscribe to security mailing lists relevant to your tech stack (e.g., GitHub security advisories, US-CERT alerts). Takes 5 minutes to set up." },
+          { id: "ID.RA-3", desc: "Threats, both internal and external, are identified and documented", refs: "NIST SP 800-53 Rev. 4: RA-3, SI-5, PM-12, PM-16", hint: "Brainstorm top threats in a team meeting: data breach, insider mistake, ransomware, DDoS. Document the top 5-10 scenarios." },
+          { id: "ID.RA-4", desc: "Potential business impacts and likelihoods are identified", refs: "NIST SP 800-53 Rev. 4: RA-2, RA-3, PM-9, PM-11, SA-14", hint: "For each threat scenario, estimate: How likely is it? What happens to the business? A simple High/Medium/Low matrix works." },
+          { id: "ID.RA-5", desc: "Threats, vulnerabilities, likelihoods, and impacts are used to determine risk", refs: "NIST SP 800-53 Rev. 4: RA-2, RA-3, PM-16", hint: "Combine your threat and impact assessments into a simple risk register. Prioritize: high likelihood + high impact = address first." },
+          { id: "ID.RA-6", desc: "Risk responses are identified and prioritized", refs: "NIST SP 800-53 Rev. 4: PM-4, PM-9", hint: "For each risk, decide: mitigate (fix it), accept (live with it), transfer (insurance/outsource), or avoid (stop the activity). Document your choice." }
+        ]
+      },
+      {
+        id: "ID.RM", name: "Risk Management Strategy",
+        subcategories: [
+          { id: "ID.RM-1", desc: "Risk management processes are established, managed, and agreed to by organizational stakeholders", refs: "NIST SP 800-53 Rev. 4: PM-9", hint: "Get CEO buy-in on a simple risk management approach. Even a quarterly risk review meeting with leadership counts." },
+          { id: "ID.RM-2", desc: "Organizational risk tolerance is determined and clearly expressed", refs: "NIST SP 800-53 Rev. 4: PM-9", hint: "Have a frank conversation with leadership: What level of risk is acceptable? Document it simply - e.g., 'We accept up to 4 hours of downtime.'" },
+          { id: "ID.RM-3", desc: "The organization's determination of risk tolerance is informed by its role in critical infrastructure and sector specific analysis", refs: "NIST SP 800-53 Rev. 4: PM-8, PM-9, PM-11, SA-14", hint: "If you're in a regulated industry (healthcare, finance), your risk tolerance must align with sector expectations. Check industry benchmarks." }
+        ]
+      },
+      {
+        id: "ID.SC", name: "Supply Chain Risk Management",
+        subcategories: [
+          { id: "ID.SC-1", desc: "Cyber supply chain risk management processes are identified, established, assessed, managed, and agreed to by organizational stakeholders", refs: "NIST SP 800-53 Rev. 4: SA-9, SA-12, PM-9", hint: "Start by listing your key vendors and their security posture. For a startup, focus on your top 3-5 critical suppliers." },
+          { id: "ID.SC-2", desc: "Suppliers and third party partners of information systems, components, and services are identified, prioritized, and assessed using a cyber supply chain risk assessment process", refs: "NIST SP 800-53 Rev. 4: SA-9, SA-12, SA-14, SA-15, PM-9", hint: "Rank your vendors by how much access they have to your data. Check if critical vendors have SOC 2 reports or similar certifications." },
+          { id: "ID.SC-3", desc: "Contracts with suppliers and third-party partners are used to implement appropriate measures designed to meet the objectives of an organization's cybersecurity program and Cyber Supply Chain Risk Management Plan", refs: "NIST SP 800-53 Rev. 4: SA-9, SA-11, SA-12, PM-9", hint: "Include basic security requirements in vendor contracts (data protection, breach notification). Use a simple addendum template." },
+          { id: "ID.SC-4", desc: "Suppliers and third-party partners are routinely assessed using audits, test results, or other forms of evaluations to confirm they are meeting their contractual obligations", refs: "NIST SP 800-53 Rev. 4: AU-2, AU-6, AU-12, AU-16, PS-7, SA-9, SA-12", hint: "Lower priority for most startups. Revisit when you have significant vendor dependencies. For now, review vendor SOC reports annually if available." },
+          { id: "ID.SC-5", desc: "Response and recovery planning and testing are conducted with suppliers and third-party providers", refs: "NIST SP 800-53 Rev. 4: CP-2, CP-4, IR-3, IR-4, IR-8, PE-1", hint: "Lower priority for most startups. At minimum, know how to contact your critical vendors during an incident and understand their SLAs." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "PR", name: "Protect", color: "#00e676",
+    categories: [
+      {
+        id: "PR.AC", name: "Identity Management, Authentication and Access Control",
+        subcategories: [
+          { id: "PR.AC-1", desc: "Identities and credentials are issued, managed, verified, revoked, and audited for authorized devices, users and processes", refs: "NIST SP 800-53 Rev. 4: AC-1, AC-2, IA-1, IA-2, IA-3, IA-4, IA-5, IA-7, IA-8, IA-9, IA-10, IA-11", hint: "Use a password manager (1Password, Bitwarden) for the team. Have a process for revoking access when someone leaves." },
+          { id: "PR.AC-2", desc: "Physical access to assets is managed and protected", refs: "NIST SP 800-53 Rev. 4: PE-2, PE-3, PE-4, PE-5, PE-6, PE-8", hint: "If you have an office, use key cards or locked doors. For remote teams, ensure laptops have encrypted disks and screen locks." },
+          { id: "PR.AC-3", desc: "Remote access is managed", refs: "NIST SP 800-53 Rev. 4: AC-1, AC-17, AC-19, AC-20, SC-15", hint: "Use VPN or zero-trust access for production systems. Ensure SSH keys are managed properly and not shared." },
+          { id: "PR.AC-4", desc: "Access permissions and authorizations are managed, incorporating the principles of least privilege and separation of duties", refs: "NIST SP 800-53 Rev. 4: AC-1, AC-2, AC-3, AC-5, AC-6, AC-14, AC-16, AC-24", hint: "Don't give everyone admin access to everything. Use role-based permissions in your cloud provider and SaaS tools." },
+          { id: "PR.AC-5", desc: "Network integrity is protected (e.g., network segregation, network segmentation)", refs: "NIST SP 800-53 Rev. 4: AC-4, AC-10, SC-7", hint: "Use VPCs and security groups in your cloud environment. Keep production, staging, and development networks separate." },
+          { id: "PR.AC-6", desc: "Identities are proofed and bound to credentials and asserted in interactions", refs: "NIST SP 800-53 Rev. 4: AC-1, AC-2, AC-3, AC-16, AC-19, AC-24, IA-1, IA-2, IA-4, IA-5, IA-8, PE-2, PS-3", hint: "Verify identity before issuing accounts. For a startup, this means confirming new hires via offer letters before granting system access." },
+          { id: "PR.AC-7", desc: "Users, devices, and other assets are authenticated (e.g., single-factor, multi-factor) commensurate with the risk of the transaction", refs: "NIST SP 800-53 Rev. 4: AC-7, AC-8, AC-9, AC-11, AC-12, AC-14, IA-1, IA-2, IA-3, IA-4, IA-5, IA-8, IA-9, IA-10, IA-11", hint: "Enable MFA on all critical accounts (cloud provider, email, GitHub, etc.). This is the single highest-impact security action for a startup." }
+        ]
+      },
+      {
+        id: "PR.AT", name: "Awareness and Training",
+        subcategories: [
+          { id: "PR.AT-1", desc: "All users are informed and trained", refs: "NIST SP 800-53 Rev. 4: AT-2, PM-13", hint: "Brief your team on phishing, password hygiene, and your security policy. A 30-minute quarterly session is a good start." },
+          { id: "PR.AT-2", desc: "Privileged users understand their roles and responsibilities", refs: "NIST SP 800-53 Rev. 4: AT-3, PM-13", hint: "Anyone with admin access should understand the extra responsibility. Discuss secure practices during onboarding." },
+          { id: "PR.AT-3", desc: "Third-party stakeholders (e.g., suppliers, customers, partners) understand their roles and responsibilities", refs: "NIST SP 800-53 Rev. 4: PS-7, SA-9, SA-16", hint: "If contractors access your systems, brief them on your security expectations. Include it in contractor agreements." },
+          { id: "PR.AT-4", desc: "Senior executives understand their roles and responsibilities", refs: "NIST SP 800-53 Rev. 4: AT-3, PM-13", hint: "Ensure the CEO understands their role in security decisions and incident response. A brief conversation goes a long way." },
+          { id: "PR.AT-5", desc: "Physical and cybersecurity personnel understand their roles and responsibilities", refs: "NIST SP 800-53 Rev. 4: AT-3, IR-2, PM-13", hint: "If you have a dedicated security person (even part-time), ensure they have clear responsibilities documented." }
+        ]
+      },
+      {
+        id: "PR.DS", name: "Data Security",
+        subcategories: [
+          { id: "PR.DS-1", desc: "Data-at-rest is protected", refs: "NIST SP 800-53 Rev. 4: MP-8, SC-12, SC-28", hint: "Enable encryption at rest for your databases and storage (most cloud providers offer this by default). Enable full-disk encryption on laptops." },
+          { id: "PR.DS-2", desc: "Data-in-transit is protected", refs: "NIST SP 800-53 Rev. 4: SC-8, SC-11, SC-12", hint: "Use HTTPS everywhere, TLS for API calls, and encrypted connections to databases. Get free certificates from Let's Encrypt." },
+          { id: "PR.DS-3", desc: "Assets are formally managed throughout removal, transfers, and disposition", refs: "NIST SP 800-53 Rev. 4: CM-8, MP-6, PE-16", hint: "When someone leaves or a laptop is retired, wipe the device and revoke all access. Keep a simple checklist for offboarding." },
+          { id: "PR.DS-4", desc: "Adequate capacity to ensure availability is maintained", refs: "NIST SP 800-53 Rev. 4: AU-4, CP-2, SC-5", hint: "Set up basic monitoring and auto-scaling. Ensure you won't run out of disk space or hit service limits unexpectedly." },
+          { id: "PR.DS-5", desc: "Protections against data leaks are implemented", refs: "NIST SP 800-53 Rev. 4: AC-4, AC-5, AC-6, PE-19, PS-3, PS-6, SC-7, SC-8, SC-13, SC-31, SI-4", hint: "Review who has access to sensitive data. Use private repositories, avoid committing secrets to code, and use tools like git-secrets." },
+          { id: "PR.DS-6", desc: "Integrity checking mechanisms are used to verify software, firmware, and information integrity", refs: "NIST SP 800-53 Rev. 4: SC-16, SI-7", hint: "Use checksums for downloads, enable signed commits in Git, and verify package integrity in your dependency manager." },
+          { id: "PR.DS-7", desc: "The development and testing environment(s) are separate from the production environment", refs: "NIST SP 800-53 Rev. 4: CM-2", hint: "Never test in production. Use separate cloud accounts or projects for dev/staging/prod. This is fundamental." },
+          { id: "PR.DS-8", desc: "Integrity checking mechanisms are used to verify hardware integrity", refs: "NIST SP 800-53 Rev. 4: SI-7", hint: "Lower priority for most cloud-first startups. If using physical servers, verify hardware hasn't been tampered with." }
+        ]
+      },
+      {
+        id: "PR.IP", name: "Information Protection Processes and Procedures",
+        subcategories: [
+          { id: "PR.IP-1", desc: "A baseline configuration of information technology/industrial control systems is created and maintained incorporating security principles (e.g. concept of least functionality)", refs: "NIST SP 800-53 Rev. 4: CM-2, CM-6, CM-7, CM-9, SA-10", hint: "Use infrastructure-as-code (Terraform, CloudFormation) to define your baseline. Disable unnecessary services and ports." },
+          { id: "PR.IP-2", desc: "A System Development Life Cycle to manage systems is implemented", refs: "NIST SP 800-53 Rev. 4: PL-8, SA-3, SA-4, SA-8, SA-10, SA-11, SA-15, SA-17, SI-12, SI-13, SI-14, SI-16, SI-17", hint: "Use pull requests, code reviews, and CI/CD pipelines. This is your SDLC - document it even if it's simple." },
+          { id: "PR.IP-3", desc: "Configuration change control processes are in place", refs: "NIST SP 800-53 Rev. 4: CM-3, CM-4, SA-10", hint: "All infrastructure and code changes should go through version control and pull requests. No cowboy coding in production." },
+          { id: "PR.IP-4", desc: "Backups of information are conducted, maintained, and tested", refs: "NIST SP 800-53 Rev. 4: CP-4, CP-6, CP-9", hint: "Enable automated database backups. Test restoring from backup at least quarterly. This is critical - don't skip it." },
+          { id: "PR.IP-5", desc: "Policy and regulations regarding the physical operating environment for organizational assets are met", refs: "NIST SP 800-53 Rev. 4: PE-1, PE-2, PE-3, PE-4, PE-5, PE-6, PE-8, PE-9, PE-10, PE-11, PE-12, PE-13, PE-14, PE-15, PE-16, PE-17, PE-18", hint: "For cloud-first startups, your cloud provider handles physical security. For offices, basic locks and clean desk policies suffice." },
+          { id: "PR.IP-6", desc: "Data is destroyed according to policy", refs: "NIST SP 800-53 Rev. 4: MP-6, SR-12", hint: "Define how long you keep data and how it's deleted. Implement data retention policies, especially for user data (GDPR requirements)." },
+          { id: "PR.IP-7", desc: "Protection processes are improved", refs: "NIST SP 800-53 Rev. 4: CA-2, CA-7, CP-2, IR-8, PL-2, PM-6", hint: "After security incidents or near-misses, discuss what to improve. Build a culture of continuous improvement from day one." },
+          { id: "PR.IP-8", desc: "Effectiveness of protection technologies is shared", refs: "NIST SP 800-53 Rev. 4: AC-21, CA-7, SI-4", hint: "Share security learnings with the team. If you discover a useful tool or practice, let everyone know. Keep it informal." },
+          { id: "PR.IP-9", desc: "Response plans (Incident Response and Business Continuity) and recovery plans (Incident Recovery and Disaster Recovery) are in place and managed", refs: "NIST SP 800-53 Rev. 4: CP-2, CP-7, CP-12, CP-13, IR-7, IR-8, IR-9, PE-17", hint: "Write a 1-2 page incident response plan: who to call, how to communicate, basic steps. A simple plan is vastly better than none." },
+          { id: "PR.IP-10", desc: "Response and recovery plans are tested", refs: "NIST SP 800-53 Rev. 4: CP-4, IR-3, PM-14", hint: "Do a tabletop exercise once or twice a year: 'What would we do if X happened?' It takes 30 minutes and reveals gaps." },
+          { id: "PR.IP-11", desc: "Cybersecurity is included in human resources practices (e.g., deprovisioning, personnel screening)", refs: "NIST SP 800-53 Rev. 4: PS-1, PS-2, PS-3, PS-4, PS-5, PS-6, PS-7, PS-8, SA-21", hint: "Create an onboarding and offboarding security checklist. Revoke all access immediately when someone leaves." },
+          { id: "PR.IP-12", desc: "A vulnerability management plan is developed and implemented", refs: "NIST SP 800-53 Rev. 4: RA-3, RA-5, SI-2", hint: "Enable automated dependency scanning (Dependabot, Snyk). Set up a process to patch critical vulnerabilities within a defined timeframe." }
+        ]
+      },
+      {
+        id: "PR.MA", name: "Maintenance",
+        subcategories: [
+          { id: "PR.MA-1", desc: "Maintenance and repair of organizational assets are performed and logged in a timely manner, with approved and controlled tools", refs: "NIST SP 800-53 Rev. 4: MA-2, MA-3, MA-5, MA-6", hint: "Keep track of system updates and patches. Use a ticketing system or shared doc to log maintenance activities." },
+          { id: "PR.MA-2", desc: "Remote maintenance of organizational assets is approved, logged, and performed in a manner that prevents unauthorized access", refs: "NIST SP 800-53 Rev. 4: MA-4", hint: "If you allow remote administration, use secure channels (SSH, VPN) and log all sessions. Don't leave remote access tools running unnecessarily." }
+        ]
+      },
+      {
+        id: "PR.PT", name: "Protective Technology",
+        subcategories: [
+          { id: "PR.PT-1", desc: "Audit/log records are determined, documented, implemented, and reviewed in accordance with policy", refs: "NIST SP 800-53 Rev. 4: AU-1, AU-2, AU-3, AU-6, AU-7, AU-8, AU-9, AU-11, AU-12, AU-13, AU-14, AU-15, AU-16", hint: "Enable logging for your cloud infrastructure and application. Use a centralized logging service (CloudWatch, Datadog, etc.)." },
+          { id: "PR.PT-2", desc: "Removable media is protected and its use restricted according to policy", refs: "NIST SP 800-53 Rev. 4: MP-2, MP-3, MP-4, MP-5, MP-7, MP-8", hint: "For a cloud-first startup, this is lower priority. If applicable, disable USB ports on company devices or set a policy against USB drives." },
+          { id: "PR.PT-3", desc: "The principle of least functionality is incorporated by configuring systems to provide only essential capabilities", refs: "NIST SP 800-53 Rev. 4: AC-3, CM-7", hint: "Disable unused services, close unnecessary ports, remove default accounts. Apply this to servers, cloud resources, and workstations." },
+          { id: "PR.PT-4", desc: "Communications and control networks are protected", refs: "NIST SP 800-53 Rev. 4: AC-4, AC-17, AC-18, CP-8, SC-7, SC-19, SC-20, SC-21, SC-22, SC-23, SC-24, SC-25, SC-29, SC-32, SC-36, SC-37, SC-38, SC-39, SC-40, SC-41, SC-43", hint: "Use security groups, firewalls, and network ACLs in your cloud environment. Block all inbound traffic except what's needed." },
+          { id: "PR.PT-5", desc: "Mechanisms (e.g., failsafe, load balancing, hot swap) are implemented to achieve resilience requirements in normal and adverse situations", refs: "NIST SP 800-53 Rev. 4: CP-7, CP-8, CP-11, CP-13, PL-8, SA-14, SC-6", hint: "Use load balancers and multi-AZ deployments for critical services. Even basic redundancy dramatically improves resilience." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "DE", name: "Detect", color: "#ff9100",
+    categories: [
+      {
+        id: "DE.AE", name: "Anomalies and Events",
+        subcategories: [
+          { id: "DE.AE-1", desc: "A baseline of network operations and expected data flows for users and systems is established and managed", refs: "NIST SP 800-53 Rev. 4: AC-4, CA-3, CM-2, SI-4", hint: "Know what 'normal' looks like for your systems. Set up basic monitoring dashboards so you can spot anomalies." },
+          { id: "DE.AE-2", desc: "Detected events are analyzed to understand attack targets and methods", refs: "NIST SP 800-53 Rev. 4: AU-6, CA-7, IR-4, SI-4", hint: "When you see something suspicious, investigate it. Even a brief analysis helps you understand what happened." },
+          { id: "DE.AE-3", desc: "Event data are collected and correlated from multiple sources and sensors", refs: "NIST SP 800-53 Rev. 4: AU-6, CA-7, IR-4, IR-5, IR-8, SI-4", hint: "Feed logs from your application, infrastructure, and security tools into one place. A centralized logging solution makes correlation possible." },
+          { id: "DE.AE-4", desc: "Impact of events is determined", refs: "NIST SP 800-53 Rev. 4: CP-2, IR-4, RA-3, SI-4", hint: "When something happens, quickly assess: What data/systems were affected? How many users impacted? This guides your response urgency." },
+          { id: "DE.AE-5", desc: "Incident alert thresholds are established", refs: "NIST SP 800-53 Rev. 4: IR-4, IR-5, IR-8", hint: "Define what triggers an alert: failed logins over X, error rate above Y%, unusual data transfer. Set up automated alerts." }
+        ]
+      },
+      {
+        id: "DE.CM", name: "Security Continuous Monitoring",
+        subcategories: [
+          { id: "DE.CM-1", desc: "The network is monitored to detect potential cybersecurity events", refs: "NIST SP 800-53 Rev. 4: AC-2, AU-12, CA-7, CM-3, SC-5, SC-7, SI-4", hint: "Enable VPC flow logs and network monitoring in your cloud provider. Set alerts for unusual traffic patterns." },
+          { id: "DE.CM-2", desc: "The physical environment is monitored to detect potential cybersecurity events", refs: "NIST SP 800-53 Rev. 4: CA-7, PE-3, PE-6, PE-20", hint: "If you have an office, basic security cameras and access logging suffice. For remote-only teams, this is largely handled by cloud providers." },
+          { id: "DE.CM-3", desc: "Personnel activity is monitored to detect potential cybersecurity events", refs: "NIST SP 800-53 Rev. 4: AC-2, AU-12, AU-13, CA-7, CM-10, CM-11", hint: "Enable audit logging for admin actions in cloud consoles and critical systems. Review access logs periodically." },
+          { id: "DE.CM-4", desc: "Malicious code is detected", refs: "NIST SP 800-53 Rev. 4: SI-3, SI-8", hint: "Use endpoint protection on all devices. Enable malware scanning in your email provider. Scan code dependencies for known vulnerabilities." },
+          { id: "DE.CM-5", desc: "Unauthorized mobile code is detected", refs: "NIST SP 800-53 Rev. 4: SC-18, SI-4, SC-44", hint: "Lower priority for most startups. If applicable, restrict execution of untrusted scripts and browser plugins on company devices." },
+          { id: "DE.CM-6", desc: "External service provider activity is monitored to detect potential cybersecurity events", refs: "NIST SP 800-53 Rev. 4: CA-7, PS-7, SA-4, SA-9, SI-4", hint: "Monitor API usage from third-party integrations. Set up alerts for unusual activity from vendor connections." },
+          { id: "DE.CM-7", desc: "Monitoring for unauthorized personnel, connections, devices, and software is performed", refs: "NIST SP 800-53 Rev. 4: AU-12, CA-7, CM-3, CM-8, PE-3, PE-6, PE-20, SI-4", hint: "Review who has access to systems monthly. Check for unknown devices on your network. Use MDM if possible." },
+          { id: "DE.CM-8", desc: "Vulnerability scans are performed", refs: "NIST SP 800-53 Rev. 4: RA-5", hint: "Run automated vulnerability scans regularly. Use tools like Dependabot for code, and cloud-native scanning for infrastructure." }
+        ]
+      },
+      {
+        id: "DE.DP", name: "Detection Processes",
+        subcategories: [
+          { id: "DE.DP-1", desc: "Roles and responsibilities for detection are well defined to ensure accountability", refs: "NIST SP 800-53 Rev. 4: CA-2, CA-7, PM-14", hint: "Designate who monitors alerts and responds to them. In a startup, this often rotates among engineers via an on-call schedule." },
+          { id: "DE.DP-2", desc: "Detection activities comply with all applicable requirements", refs: "NIST SP 800-53 Rev. 4: AC-25, CA-2, CA-7, SA-18, SI-4, PM-14", hint: "If your industry has specific monitoring requirements (PCI DSS, HIPAA), ensure your detection activities meet those standards." },
+          { id: "DE.DP-3", desc: "Detection processes are tested", refs: "NIST SP 800-53 Rev. 4: CA-2, CA-7, PE-3, SI-3, SI-4, PM-14", hint: "Periodically test that your alerts actually fire. Send a test event or simulate a failure to verify your monitoring works." },
+          { id: "DE.DP-4", desc: "Event detection information is communicated", refs: "NIST SP 800-53 Rev. 4: AU-6, CA-2, CA-7, RA-5, SI-4", hint: "Ensure alerts go to the right people via the right channels (Slack, PagerDuty, email). Test that notifications are received." },
+          { id: "DE.DP-5", desc: "Detection processes are continuously improved", refs: "NIST SP 800-53 Rev. 4: CA-2, CA-7, PL-2, RA-5, SI-4, PM-14", hint: "After each incident, review whether your monitoring caught it and how to improve. Tune alerts to reduce noise." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "RS", name: "Respond", color: "#ff5252",
+    categories: [
+      {
+        id: "RS.RP", name: "Response Planning",
+        subcategories: [
+          { id: "RS.RP-1", desc: "Response plan is executed during or after an incident", refs: "NIST SP 800-53 Rev. 4: CP-2, CP-10, IR-4, IR-8", hint: "When an incident occurs, follow your plan. If you don't have one yet, create a simple one-page runbook with escalation steps." }
+        ]
+      },
+      {
+        id: "RS.CO", name: "Communications",
+        subcategories: [
+          { id: "RS.CO-1", desc: "Personnel know their roles and order of operations when a response is needed", refs: "NIST SP 800-53 Rev. 4: CP-2, CP-3, IR-3, IR-8", hint: "Everyone should know: who leads incident response, who communicates externally, and who handles technical remediation." },
+          { id: "RS.CO-2", desc: "Incidents are reported consistent with established criteria", refs: "NIST SP 800-53 Rev. 4: AU-6, IR-6, IR-8", hint: "Define what constitutes a reportable incident and who to notify. Include any regulatory reporting requirements (e.g., breach notification laws)." },
+          { id: "RS.CO-3", desc: "Information is shared consistent with response plans", refs: "NIST SP 800-53 Rev. 4: CA-2, CA-7, CP-2, IR-4, IR-8, PE-6, RA-5, SI-4", hint: "During incidents, keep the team informed with regular updates. Use a dedicated Slack channel or shared doc for incident communication." },
+          { id: "RS.CO-4", desc: "Coordination with stakeholders occurs consistent with response plans", refs: "NIST SP 800-53 Rev. 4: CP-2, IR-4, IR-8, PE-6", hint: "Know who external stakeholders are (customers, investors, legal counsel) and when to loop them in during an incident." },
+          { id: "RS.CO-5", desc: "Voluntary information sharing occurs with external stakeholders to achieve broader cybersecurity situational awareness", refs: "NIST SP 800-53 Rev. 4: PM-15, SI-5", hint: "Lower priority for most startups. Consider sharing anonymized threat data with industry groups if you experience significant attacks." }
+        ]
+      },
+      {
+        id: "RS.AN", name: "Analysis",
+        subcategories: [
+          { id: "RS.AN-1", desc: "Notifications from detection systems are investigated", refs: "NIST SP 800-53 Rev. 4: AU-6, CA-7, IR-4, IR-5, PE-6, SI-4", hint: "Don't ignore alerts. Investigate each one even if briefly. Track false positives to improve your detection." },
+          { id: "RS.AN-2", desc: "The impact of the incident is understood", refs: "NIST SP 800-53 Rev. 4: CP-2, IR-4", hint: "During an incident, quickly determine: What systems are affected? Is data compromised? Are customers impacted? Document your findings." },
+          { id: "RS.AN-3", desc: "Forensics are performed", refs: "NIST SP 800-53 Rev. 4: AU-7, IR-4", hint: "Preserve logs and evidence before making changes. For a startup, this means not deleting logs and taking snapshots of affected systems." },
+          { id: "RS.AN-4", desc: "Incidents are categorized consistent with response plans", refs: "NIST SP 800-53 Rev. 4: CP-2, IR-4, IR-5, IR-8", hint: "Use simple severity levels (Critical, High, Medium, Low) to categorize incidents. This helps prioritize response efforts." },
+          { id: "RS.AN-5", desc: "Processes are established to receive, analyze and respond to vulnerabilities disclosed to the organization from internal and external sources (e.g. internal testing, security bulletins, or security researchers)", refs: "NIST SP 800-53 Rev. 4: CA-7, RA-5, SI-5", hint: "Set up a security@yourcompany.com email and a simple process for handling vulnerability reports. Consider a responsible disclosure policy." }
+        ]
+      },
+      {
+        id: "RS.MI", name: "Mitigation",
+        subcategories: [
+          { id: "RS.MI-1", desc: "Incidents are contained", refs: "NIST SP 800-53 Rev. 4: IR-4", hint: "Have a plan to isolate affected systems quickly: revoke compromised credentials, block malicious IPs, take services offline if needed." },
+          { id: "RS.MI-2", desc: "Incidents are mitigated", refs: "NIST SP 800-53 Rev. 4: IR-4", hint: "After containment, fix the root cause. Patch the vulnerability, close the gap, and restore normal operations." },
+          { id: "RS.MI-3", desc: "Newly identified vulnerabilities are mitigated or documented as accepted risks", refs: "NIST SP 800-53 Rev. 4: CA-2, CA-7, RA-3, RA-5", hint: "When new vulnerabilities are found, either fix them promptly or explicitly document the decision to accept the risk with justification." }
+        ]
+      },
+      {
+        id: "RS.IM", name: "Improvements",
+        subcategories: [
+          { id: "RS.IM-1", desc: "Response plans incorporate lessons learned", refs: "NIST SP 800-53 Rev. 4: CP-2, IR-4, IR-8", hint: "After every incident, hold a blameless post-mortem. Update your response plan based on what you learned." },
+          { id: "RS.IM-2", desc: "Response strategies are updated", refs: "NIST SP 800-53 Rev. 4: CP-2, IR-4, IR-8", hint: "Review and update your incident response strategy at least annually or after significant incidents." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "RC", name: "Recover", color: "#b388ff",
+    categories: [
+      {
+        id: "RC.RP", name: "Recovery Planning",
+        subcategories: [
+          { id: "RC.RP-1", desc: "Recovery plan is executed during or after a cybersecurity incident", refs: "NIST SP 800-53 Rev. 4: CP-10, IR-4, IR-8", hint: "Have a documented recovery procedure: restore from backups, verify system integrity, gradually bring services back online." }
+        ]
+      },
+      {
+        id: "RC.IM", name: "Improvements",
+        subcategories: [
+          { id: "RC.IM-1", desc: "Recovery plans incorporate lessons learned", refs: "NIST SP 800-53 Rev. 4: CP-2, IR-4, IR-8", hint: "After recovery, update your disaster recovery plan with lessons learned. What took longer than expected? What can be automated?" },
+          { id: "RC.IM-2", desc: "Recovery strategies are updated", refs: "NIST SP 800-53 Rev. 4: CP-2, IR-4, IR-8", hint: "Review recovery strategies periodically. As your architecture evolves, ensure your recovery procedures keep pace." }
+        ]
+      },
+      {
+        id: "RC.CO", name: "Communications",
+        subcategories: [
+          { id: "RC.CO-1", desc: "Public relations are managed", refs: "NIST SP 800-53 Rev. 4: CP-2, IR-4", hint: "Have a plan for external communication after incidents. Prepare a template for customer notifications and status page updates." },
+          { id: "RC.CO-2", desc: "Reputation is repaired after an incident", refs: "NIST SP 800-53 Rev. 4: CP-2, IR-4", hint: "After an incident, be transparent with stakeholders about what happened and what you've done to prevent recurrence. Trust is built through honesty." },
+          { id: "RC.CO-3", desc: "Recovery activities are communicated to internal and external stakeholders and executive and management teams", refs: "NIST SP 800-53 Rev. 4: CP-2, IR-4", hint: "Keep leadership and affected customers updated on recovery progress. Send a final summary when recovery is complete." }
+        ]
+      }
+    ]
+  }
+];
+
+// Tier assessment dimensions
+const TIER_DIMENSIONS = [
+  {
+    id: "risk_process",
+    name: "Risk Management Process",
+    description: "How formalized is your approach to managing cybersecurity risk?",
+    tiers: [
+      { tier: 1, label: "Tier 1 \u2014 Partial", desc: "Risk management is ad hoc and reactive. Cybersecurity activities are performed irregularly, without a consistent process. Risk is managed on a case-by-case basis without organizational awareness." },
+      { tier: 2, label: "Tier 2 \u2014 Risk Informed", desc: "Risk management practices are approved by management but may not be established as organization-wide policy. There is awareness of cybersecurity risk at the organizational level, but processes are not yet formalized." },
+      { tier: 3, label: "Tier 3 \u2014 Repeatable", desc: "Risk management practices are formally approved and expressed as policy. Cybersecurity practices are regularly updated based on changes in risk landscape and business requirements." },
+      { tier: 4, label: "Tier 4 \u2014 Adaptive", desc: "Risk management is part of organizational culture. Practices are continuously improved based on lessons learned, predictive indicators, and advanced cybersecurity technologies and practices." }
+    ]
+  },
+  {
+    id: "integrated_program",
+    name: "Integrated Risk Management Program",
+    description: "How well is cybersecurity risk awareness integrated across your organization?",
+    tiers: [
+      { tier: 1, label: "Tier 1 \u2014 Partial", desc: "Limited awareness of cybersecurity risk at the organizational level. The organization implements cybersecurity risk management on an irregular, case-by-case basis. There is limited interaction with other organizational risk management activities." },
+      { tier: 2, label: "Tier 2 \u2014 Risk Informed", desc: "There is awareness of cybersecurity risk at the organizational level, but an organization-wide approach to managing risk has not been established. Cybersecurity information is shared informally." },
+      { tier: 3, label: "Tier 3 \u2014 Repeatable", desc: "There is an organization-wide approach to managing cybersecurity risk. Risk-informed policies, processes, and procedures are defined and implemented. Personnel have the knowledge and skills to perform their cybersecurity-related duties." },
+      { tier: 4, label: "Tier 4 \u2014 Adaptive", desc: "Cybersecurity risk management is fully integrated into organizational culture. The relationship between cybersecurity risk and organizational objectives is clearly understood and considered in decision-making. Cybersecurity risk management is part of strategic planning." }
+    ]
+  },
+  {
+    id: "external_participation",
+    name: "External Participation",
+    description: "How does your organization engage with the broader cybersecurity ecosystem?",
+    tiers: [
+      { tier: 1, label: "Tier 1 \u2014 Partial", desc: "The organization does not understand its role in the larger ecosystem. It does not collaborate with or receive information from other entities, nor does it share information about cybersecurity risk." },
+      { tier: 2, label: "Tier 2 \u2014 Risk Informed", desc: "The organization understands its role in the ecosystem with respect to its own dependencies and dependents, but not both. It receives some information from external parties but does not proactively share." },
+      { tier: 3, label: "Tier 3 \u2014 Repeatable", desc: "The organization understands its role, dependencies, and dependents in the larger ecosystem. It collaborates with and receives information from partners, and contributes to the broader community's understanding of risks." },
+      { tier: 4, label: "Tier 4 \u2014 Adaptive", desc: "The organization actively manages its role in the ecosystem using real-time information to understand and act upon supply chain risks. It shares information proactively and uses relationships to improve cybersecurity before events occur." }
+    ]
+  }
+];
+
+// =====================================================================
+// STATE MANAGEMENT
+// =====================================================================
+const STORAGE_KEY = "nist_csf_assessment_v1";
+let state = loadState();
+let saveTimer = null;
+
+function defaultState() {
+  const s = {
+    orgName: "",
+    assessorName: "",
+    assessDate: new Date().toISOString().split("T")[0],
+    scores: {},
+    tiers: {},
+    lastSaved: null
+  };
+  CSF_DATA.forEach(fn => fn.categories.forEach(cat => cat.subcategories.forEach(sc => {
+    s.scores[sc.id] = { current: null, target: null, priority: "-", notes: "", applicable: true };
+  })));
+  TIER_DIMENSIONS.forEach(d => { s.tiers[d.id] = null; });
+  return s;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      const def = defaultState();
+      Object.keys(def.scores).forEach(k => {
+        if (!saved.scores[k]) saved.scores[k] = def.scores[k];
+      });
+      if (!saved.tiers) saved.tiers = def.tiers;
+      TIER_DIMENSIONS.forEach(d => {
+        if (saved.tiers[d.id] === undefined) saved.tiers[d.id] = null;
+      });
+      return saved;
+    }
+  } catch (e) { console.warn("Failed to load state", e); }
+  return defaultState();
+}
+
+function saveState() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    state.lastSaved = new Date().toISOString();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    updateLastSaved();
+  }, 500);
+}
+
+function updateLastSaved() {
+  const el = document.getElementById("lastSaved");
+  if (state.lastSaved) {
+    const d = new Date(state.lastSaved);
+    el.textContent = "Saved " + d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+  } else {
+    el.textContent = "Not yet saved";
+  }
+}
+
+// =====================================================================
+// NAVIGATION
+// =====================================================================
+document.querySelectorAll(".sidebar-nav button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const view = btn.dataset.view;
+    document.querySelectorAll(".sidebar-nav button").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected", "false"); });
+    btn.classList.add("active");
+    btn.setAttribute("aria-selected", "true");
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    const target = document.getElementById("view-" + view);
+    target.classList.add("active");
+    // Re-trigger animation
+    target.style.animation = 'none';
+    target.offsetHeight;
+    target.style.animation = '';
+    document.querySelector(".sidebar").classList.remove("open");
+    if (view === "dashboard") renderDashboard();
+  });
+});
+
+// =====================================================================
+// OVERVIEW - bind org info
+// =====================================================================
+function initOverview() {
+  const orgEl = document.getElementById("orgName");
+  const assEl = document.getElementById("assessorName");
+  const dateEl = document.getElementById("assessDate");
+  orgEl.value = state.orgName || "";
+  assEl.value = state.assessorName || "";
+  dateEl.value = state.assessDate || "";
+  orgEl.addEventListener("input", () => { state.orgName = orgEl.value; saveState(); });
+  assEl.addEventListener("input", () => { state.assessorName = assEl.value; saveState(); });
+  dateEl.addEventListener("input", () => { state.assessDate = dateEl.value; saveState(); });
+}
+
+// =====================================================================
+// ASSESSMENT RENDERING
+// =====================================================================
+function renderAssessment() {
+  const container = document.getElementById("assessmentContainer");
+  container.innerHTML = "";
+  CSF_DATA.forEach(fn => {
+    const fnDiv = document.createElement("div");
+    fnDiv.className = "function-section";
+
+    const fnHeader = document.createElement("div");
+    fnHeader.className = "function-header";
+    fnHeader.style.background = `linear-gradient(135deg, ${fn.color}dd 0%, ${fn.color}88 100%)`;
+    fnHeader.setAttribute("role", "button");
+    fnHeader.setAttribute("tabindex", "0");
+    fnHeader.setAttribute("aria-expanded", "true");
+    fnHeader.innerHTML = `<span class="fn-arrow">&#9660;</span> ${fn.name} (${fn.id})`;
+    fnHeader.addEventListener("click", () => toggleSection(fnHeader, fnBody));
+    fnHeader.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSection(fnHeader, fnBody); } });
+
+    const fnBody = document.createElement("div");
+    fnBody.className = "function-body";
+
+    fn.categories.forEach(cat => {
+      const catDiv = document.createElement("div");
+      catDiv.className = "category-section";
+
+      const catHeader = document.createElement("div");
+      catHeader.className = "category-header";
+      catHeader.setAttribute("role", "button");
+      catHeader.setAttribute("tabindex", "0");
+      catHeader.setAttribute("aria-expanded", "true");
+      catHeader.innerHTML = `<span class="cat-arrow">&#9660;</span> ${cat.id} &mdash; ${cat.name} <span style="color:var(--text-muted);font-weight:400;font-size:.8rem;margin-left:auto;">${cat.subcategories.length} items</span>`;
+      catHeader.addEventListener("click", () => toggleSection(catHeader, catBody));
+      catHeader.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSection(catHeader, catBody); } });
+
+      const catBody = document.createElement("div");
+      catBody.className = "category-body";
+
+      cat.subcategories.forEach(sc => {
+        catBody.appendChild(renderSubcatCard(sc, fn));
+      });
+
+      catDiv.appendChild(catHeader);
+      catDiv.appendChild(catBody);
+      fnBody.appendChild(catDiv);
+    });
+
+    fnDiv.appendChild(fnHeader);
+    fnDiv.appendChild(fnBody);
+    container.appendChild(fnDiv);
+  });
+}
+
+function toggleSection(header, body) {
+  const collapsed = !header.classList.contains("collapsed");
+  header.classList.toggle("collapsed", collapsed);
+  body.classList.toggle("collapsed", collapsed);
+  header.setAttribute("aria-expanded", String(!collapsed));
+}
+
+function renderSubcatCard(sc, fn) {
+  const data = state.scores[sc.id];
+  const card = document.createElement("div");
+  card.className = "subcat-card" + (data.applicable ? "" : " not-applicable");
+  card.style.borderLeftColor = fn.color;
+  card.id = "card-" + sc.id.replace(/\./g, "-");
+
+  const top = document.createElement("div");
+  top.className = "subcat-top";
+  top.innerHTML = `<span class="subcat-id" style="color:${fn.color}">${sc.id}</span><span class="subcat-desc">${sc.desc}</span>`;
+
+  const controls = document.createElement("div");
+  controls.className = "subcat-controls";
+
+  controls.appendChild(makeScoreGroup("Current Score", sc.id, "current", data.current));
+  controls.appendChild(makeScoreGroup("Target Score", sc.id, "target", data.target));
+
+  const priGroup = document.createElement("div");
+  priGroup.className = "control-group";
+  priGroup.innerHTML = `<span class="cg-label">Priority</span>`;
+  const priSelect = document.createElement("select");
+  priSelect.className = "priority-select";
+  priSelect.setAttribute("aria-label", "Priority for " + sc.id);
+  ["-", "High", "Medium", "Low"].forEach(v => {
+    const o = document.createElement("option");
+    o.value = v; o.textContent = v;
+    if (data.priority === v) o.selected = true;
+    priSelect.appendChild(o);
+  });
+  priSelect.addEventListener("change", () => { state.scores[sc.id].priority = priSelect.value; saveState(); });
+  priGroup.appendChild(priSelect);
+  controls.appendChild(priGroup);
+
+  const extra = document.createElement("div");
+  extra.className = "subcat-extra";
+
+  const toggleRow = document.createElement("div");
+  toggleRow.className = "toggle-row";
+
+  const appLabel = document.createElement("label");
+  appLabel.className = "applicable-toggle";
+  const appCb = document.createElement("input");
+  appCb.type = "checkbox";
+  appCb.checked = data.applicable;
+  appCb.setAttribute("aria-label", "Applicable toggle for " + sc.id);
+  appCb.addEventListener("change", () => {
+    state.scores[sc.id].applicable = appCb.checked;
+    card.classList.toggle("not-applicable", !appCb.checked);
+    saveState();
+  });
+  appLabel.appendChild(appCb);
+  appLabel.appendChild(document.createTextNode(" Applicable"));
+  toggleRow.appendChild(appLabel);
+
+  const refBtn = document.createElement("button");
+  refBtn.className = "collapsible-toggle";
+  refBtn.textContent = "References";
+  refBtn.setAttribute("aria-expanded", "false");
+  const refContent = document.createElement("div");
+  refContent.className = "collapsible-content";
+  refContent.innerHTML = `<strong>Informative References:</strong> ${sc.refs}`;
+  refBtn.addEventListener("click", () => {
+    const open = refContent.classList.toggle("open");
+    refBtn.setAttribute("aria-expanded", String(open));
+  });
+  toggleRow.appendChild(refBtn);
+
+  const hintBtn = document.createElement("button");
+  hintBtn.className = "collapsible-toggle";
+  hintBtn.textContent = "Guidance";
+  hintBtn.setAttribute("aria-expanded", "false");
+  const hintContent = document.createElement("div");
+  hintContent.className = "collapsible-content";
+  hintContent.innerHTML = `<strong>Implementation Guidance:</strong> ${sc.hint}`;
+  hintBtn.addEventListener("click", () => {
+    const open = hintContent.classList.toggle("open");
+    hintBtn.setAttribute("aria-expanded", String(open));
+  });
+  toggleRow.appendChild(hintBtn);
+
+  extra.appendChild(toggleRow);
+  extra.appendChild(refContent);
+  extra.appendChild(hintContent);
+
+  const notesDiv = document.createElement("div");
+  notesDiv.className = "subcat-notes";
+  const notesTA = document.createElement("textarea");
+  notesTA.placeholder = "Evidence, comments, or planned actions...";
+  notesTA.setAttribute("aria-label", "Notes for " + sc.id);
+  notesTA.value = data.notes || "";
+  notesTA.addEventListener("input", () => { state.scores[sc.id].notes = notesTA.value; saveState(); });
+  notesDiv.appendChild(notesTA);
+  extra.appendChild(notesDiv);
+
+  card.appendChild(top);
+  card.appendChild(controls);
+  card.appendChild(extra);
+  return card;
+}
+
+function makeScoreGroup(label, scId, field, value) {
+  const group = document.createElement("div");
+  group.className = "control-group";
+  group.innerHTML = `<span class="cg-label">${label}</span>`;
+  const btns = document.createElement("div");
+  btns.className = "score-btns";
+  btns.setAttribute("role", "radiogroup");
+  btns.setAttribute("aria-label", label + " for " + scId);
+
+  const options = [
+    { val: "0", text: "0" },
+    { val: "1", text: "1" },
+    { val: "2", text: "2" },
+    { val: "3", text: "3" },
+    { val: "na", text: "N/A" }
+  ];
+
+  options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "score-btn";
+    btn.setAttribute("role", "radio");
+    btn.setAttribute("data-val", opt.val);
+    btn.setAttribute("aria-checked", String(value === opt.val));
+    btn.setAttribute("aria-label", opt.text);
+    btn.textContent = opt.text;
+    if (value === opt.val) btn.classList.add("selected");
+    btn.addEventListener("click", () => {
+      btns.querySelectorAll(".score-btn").forEach(b => { b.classList.remove("selected"); b.setAttribute("aria-checked", "false"); });
+      btn.classList.add("selected");
+      btn.setAttribute("aria-checked", "true");
+      state.scores[scId][field] = opt.val;
+      saveState();
+    });
+    btns.appendChild(btn);
+  });
+
+  group.appendChild(btns);
+  return group;
+}
+
+// =====================================================================
+// TIER ASSESSMENT
+// =====================================================================
+function renderTiers() {
+  const container = document.getElementById("tierContainer");
+  container.innerHTML = "";
+  TIER_DIMENSIONS.forEach(dim => {
+    const card = document.createElement("div");
+    card.className = "card tier-dimension";
+    card.innerHTML = `<h3>${dim.name}</h3><p style="margin-bottom:14px;font-size:.88rem;color:var(--text-secondary);">${dim.description}</p>`;
+
+    dim.tiers.forEach(t => {
+      const opt = document.createElement("div");
+      opt.className = "tier-option" + (state.tiers[dim.id] === t.tier ? " selected" : "");
+      opt.setAttribute("role", "radio");
+      opt.setAttribute("tabindex", "0");
+      opt.setAttribute("aria-checked", String(state.tiers[dim.id] === t.tier));
+
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "tier-" + dim.id;
+      radio.value = t.tier;
+      radio.checked = state.tiers[dim.id] === t.tier;
+      radio.setAttribute("aria-label", t.label);
+
+      const content = document.createElement("div");
+      content.innerHTML = `<div class="tier-label">${t.label}</div><div class="tier-desc">${t.desc}</div>`;
+
+      const selectTier = () => {
+        state.tiers[dim.id] = t.tier;
+        card.querySelectorAll(".tier-option").forEach(o => { o.classList.remove("selected"); o.setAttribute("aria-checked", "false"); o.querySelector("input").checked = false; });
+        opt.classList.add("selected");
+        opt.setAttribute("aria-checked", "true");
+        radio.checked = true;
+        saveState();
+      };
+      opt.addEventListener("click", selectTier);
+      opt.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectTier(); } });
+
+      opt.appendChild(radio);
+      opt.appendChild(content);
+      card.appendChild(opt);
+    });
+
+    container.appendChild(card);
+  });
+}
+
+// =====================================================================
+// DASHBOARD
+// =====================================================================
+function computeStats() {
+  const fnStats = {};
+  const catStats = {};
+  const allGaps = [];
+
+  CSF_DATA.forEach(fn => {
+    fnStats[fn.id] = { name: fn.name, color: fn.color, totalCurrent: 0, totalTarget: 0, count: 0, maxPossible: 0 };
+    fn.categories.forEach(cat => {
+      catStats[cat.id] = { name: cat.name, fnId: fn.id, fnColor: fn.color, totalCurrent: 0, totalTarget: 0, count: 0 };
+      cat.subcategories.forEach(sc => {
+        const d = state.scores[sc.id];
+        if (!d.applicable || d.current === "na" || d.current === null) return;
+        const cur = parseInt(d.current, 10);
+        const tgt = d.target !== null && d.target !== "na" ? parseInt(d.target, 10) : cur;
+        fnStats[fn.id].totalCurrent += cur;
+        fnStats[fn.id].totalTarget += tgt;
+        fnStats[fn.id].count++;
+        fnStats[fn.id].maxPossible += 3;
+        catStats[cat.id].totalCurrent += cur;
+        catStats[cat.id].totalTarget += tgt;
+        catStats[cat.id].count++;
+        const gap = tgt - cur;
+        if (gap > 0) {
+          allGaps.push({ id: sc.id, desc: sc.desc, current: cur, target: tgt, gap, fnName: fn.name, fnColor: fn.color });
+        }
+      });
+    });
+  });
+
+  allGaps.sort((a, b) => b.gap - a.gap);
+
+  let overallCurrent = 0, overallTarget = 0, overallCount = 0, overallMax = 0;
+  Object.values(fnStats).forEach(f => {
+    overallCurrent += f.totalCurrent;
+    overallTarget += f.totalTarget;
+    overallCount += f.count;
+    overallMax += f.maxPossible;
+  });
+
+  return { fnStats, catStats, allGaps, overallCurrent, overallTarget, overallCount, overallMax };
+}
+
+function renderDashboard() {
+  const container = document.getElementById("dashboardContainer");
+  const stats = computeStats();
+  const { fnStats, catStats, allGaps, overallCurrent, overallTarget, overallCount, overallMax } = stats;
+
+  const avgScore = overallCount > 0 ? (overallCurrent / overallCount).toFixed(2) : "\u2014";
+  const avgTarget = overallCount > 0 ? (overallTarget / overallCount).toFixed(2) : "\u2014";
+  const completionPct = overallMax > 0 ? Math.round((overallCurrent / overallMax) * 100) : 0;
+
+  let scoredCount = 0;
+  CSF_DATA.forEach(fn => fn.categories.forEach(cat => cat.subcategories.forEach(sc => {
+    const d = state.scores[sc.id];
+    if (d.current !== null) scoredCount++;
+  })));
+  const totalSubcats = 108;
+
+  let html = "";
+
+  html += `<div class="dashboard-grid">
+    <div class="stat-card"><div class="stat-value">${avgScore}</div><div class="stat-label">Current Avg Score (0\u20133)</div></div>
+    <div class="stat-card"><div class="stat-value">${avgTarget}</div><div class="stat-label">Target Avg Score (0\u20133)</div></div>
+    <div class="stat-card"><div class="stat-value">${completionPct}%</div><div class="stat-label">Overall Maturity</div></div>
+    <div class="stat-card"><div class="stat-value">${scoredCount}<span style="font-size:1rem;color:var(--text-muted)">/${totalSubcats}</span></div><div class="stat-label">Subcategories Scored</div></div>
+  </div>`;
+
+  html += `<div class="card"><h3>Function Profile</h3><p style="font-size:.78rem;color:var(--text-muted);margin-bottom:12px;font-family:var(--mono);">Solid = Current &nbsp;&nbsp; Dashed = Target</p><div class="radar-container" id="radarContainer"></div></div>`;
+
+  html += `<div class="card"><h3>Function Summary</h3>`;
+  CSF_DATA.forEach(fn => {
+    const fs = fnStats[fn.id];
+    const avg = fs.count > 0 ? (fs.totalCurrent / fs.count).toFixed(2) : "\u2014";
+    const avgT = fs.count > 0 ? (fs.totalTarget / fs.count).toFixed(2) : "\u2014";
+    const gapVal = fs.count > 0 ? (fs.totalTarget / fs.count - fs.totalCurrent / fs.count).toFixed(2) : "\u2014";
+    const pct = fs.maxPossible > 0 ? Math.round((fs.totalCurrent / fs.maxPossible) * 100) : 0;
+    html += `<div class="fn-summary-card">
+      <div class="fn-dot" style="background:${fn.color};box-shadow:0 0 8px ${fn.color}44"></div>
+      <div class="fn-name" style="color:${fn.color}">${fn.name}</div>
+      <div class="fn-stats">
+        <span>Current: <strong>${avg}</strong></span>
+        <span>Target: <strong>${avgT}</strong></span>
+        <span>Gap: <strong>${gapVal}</strong></span>
+      </div>
+      <div class="fn-bar-container">
+        <div class="fn-bar-bg"><div class="fn-bar-fill" style="width:${pct}%;background:linear-gradient(90deg, ${fn.color}88, ${fn.color})"></div></div>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  CSF_DATA.forEach(fn => {
+    html += `<div class="card cat-bars-section"><h3 style="color:${fn.color}">${fn.name} &mdash; Category Detail</h3>`;
+    fn.categories.forEach(cat => {
+      const cs = catStats[cat.id];
+      const avgC = cs.count > 0 ? (cs.totalCurrent / cs.count) : 0;
+      const avgT = cs.count > 0 ? (cs.totalTarget / cs.count) : 0;
+      const pctC = (avgC / 3 * 100).toFixed(0);
+      const pctT = (avgT / 3 * 100).toFixed(0);
+      html += `<div class="cat-bar-row">
+        <div class="cat-bar-label" title="${cat.id} - ${cat.name}">${cat.id}</div>
+        <div class="cat-bar-track">
+          <div class="cat-bar-current" style="width:${pctC}%;background:${fn.color}"></div>
+          <div class="cat-bar-target" style="width:${pctT}%;border-color:${fn.color}"></div>
+        </div>
+        <div class="cat-bar-vals">${avgC.toFixed(1)} / ${avgT.toFixed(1)}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+
+  html += `<div class="card"><h3>Top Gaps</h3>`;
+  if (allGaps.length === 0) {
+    html += `<p style="color:var(--text-muted);font-size:.88rem;">No gaps found. Score subcategories with target scores above current to see gaps here.</p>`;
+  } else {
+    html += `<table class="gap-table"><thead><tr><th>ID</th><th>Function</th><th>Description</th><th>Current</th><th>Target</th><th>Gap</th></tr></thead><tbody>`;
+    allGaps.slice(0, 15).forEach(g => {
+      html += `<tr><td><strong style="color:${g.fnColor}">${g.id}</strong></td><td>${g.fnName}</td><td style="max-width:400px;color:var(--text-secondary)">${g.desc}</td><td style="font-family:var(--mono)">${g.current}</td><td style="font-family:var(--mono)">${g.target}</td><td style="font-family:var(--mono)"><strong style="color:var(--sc-0)">${g.gap}</strong></td></tr>`;
+    });
+    html += `</tbody></table>`;
+  }
+  html += `</div>`;
+
+  html += `<div class="card"><h3>Implementation Tier Summary</h3>`;
+  TIER_DIMENSIONS.forEach(dim => {
+    const t = state.tiers[dim.id];
+    const tierLabel = t ? `Tier ${t}` : "Not assessed";
+    const tierColor = t ? ["", "var(--sc-0)", "var(--sc-1)", "var(--sc-3)", "var(--fn-identify)"][t] : "var(--text-muted)";
+    html += `<div style="display:flex;align-items:center;gap:12px;margin:10px 0;">
+      <strong style="min-width:260px;font-size:.88rem;color:var(--text-secondary)">${dim.name}</strong>
+      <span style="background:${tierColor};color:#fff;padding:4px 12px;border-radius:6px;font-size:.8rem;font-family:var(--mono);font-weight:600;">${tierLabel}</span>
+    </div>`;
+  });
+  html += `</div>`;
+
+  container.innerHTML = html;
+  drawRadarChart(fnStats);
+}
+
+function drawRadarChart(fnStats) {
+  const container = document.getElementById("radarContainer");
+  if (!container) return;
+
+  const functions = CSF_DATA.map(fn => ({
+    id: fn.id, name: fn.name, color: fn.color,
+    current: fnStats[fn.id].count > 0 ? fnStats[fn.id].totalCurrent / fnStats[fn.id].count : 0,
+    target: fnStats[fn.id].count > 0 ? fnStats[fn.id].totalTarget / fnStats[fn.id].count : 0
+  }));
+
+  const size = 400;
+  const cx = size / 2, cy = size / 2;
+  const maxR = 145;
+  const levels = 3;
+  const n = functions.length;
+  const angleStep = (2 * Math.PI) / n;
+  const startAngle = -Math.PI / 2;
+
+  let svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">`;
+
+  // Grid pentagons instead of circles
+  for (let i = 1; i <= levels; i++) {
+    const r = (maxR / levels) * i;
+    let pts = [];
+    for (let j = 0; j < n; j++) {
+      const angle = startAngle + j * angleStep;
+      pts.push(`${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)}`);
+    }
+    svg += `<polygon points="${pts.join(' ')}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>`;
+    svg += `<text x="${cx + 6}" y="${cy - r + 13}" fill="rgba(255,255,255,0.2)" font-size="10" font-family="JetBrains Mono, monospace">${i}</text>`;
+  }
+
+  // Axis lines
+  functions.forEach((fn, i) => {
+    const angle = startAngle + i * angleStep;
+    const x = cx + maxR * Math.cos(angle);
+    const y = cy + maxR * Math.sin(angle);
+    svg += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>`;
+    const lx = cx + (maxR + 24) * Math.cos(angle);
+    const ly = cy + (maxR + 24) * Math.sin(angle);
+    const anchor = Math.abs(angle + Math.PI/2) < 0.1 ? "middle" : (lx > cx ? "start" : "end");
+    svg += `<text x="${lx}" y="${ly + 4}" fill="${fn.color}" font-size="11" font-weight="700" text-anchor="${anchor}" font-family="DM Sans, sans-serif">${fn.name}</text>`;
+  });
+
+  // Current polygon
+  let currentPoints = functions.map((fn, i) => {
+    const angle = startAngle + i * angleStep;
+    const r = (fn.current / 3) * maxR;
+    return `${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)}`;
+  }).join(" ");
+  svg += `<polygon points="${currentPoints}" fill="rgba(108,92,231,0.15)" stroke="#6c5ce7" stroke-width="2"/>`;
+
+  // Target polygon
+  let targetPoints = functions.map((fn, i) => {
+    const angle = startAngle + i * angleStep;
+    const r = (fn.target / 3) * maxR;
+    return `${cx + r * Math.cos(angle)},${cy + r * Math.sin(angle)}`;
+  }).join(" ");
+  svg += `<polygon points="${targetPoints}" fill="none" stroke="rgba(46,213,115,0.6)" stroke-width="2" stroke-dasharray="6,4"/>`;
+
+  // Data points
+  functions.forEach((fn, i) => {
+    const angle = startAngle + i * angleStep;
+    const rc = (fn.current / 3) * maxR;
+    svg += `<circle cx="${cx + rc * Math.cos(angle)}" cy="${cy + rc * Math.sin(angle)}" r="4" fill="#6c5ce7" stroke="#1a1a22" stroke-width="2"/>`;
+    const rt = (fn.target / 3) * maxR;
+    svg += `<circle cx="${cx + rt * Math.cos(angle)}" cy="${cy + rt * Math.sin(angle)}" r="4" fill="#2ed573" stroke="#1a1a22" stroke-width="2"/>`;
+  });
+
+  svg += `</svg>`;
+  container.innerHTML = svg;
+}
+
+// =====================================================================
+// EXPORT
+// =====================================================================
+document.getElementById("btnExportCSV").addEventListener("click", exportCSV);
+document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+function exportCSV() {
+  const rows = [];
+  rows.push(["NIST CSF 1.1 Self-Assessment Export"]);
+  rows.push(["Organization", state.orgName || ""]);
+  rows.push(["Assessor", state.assessorName || ""]);
+  rows.push(["Date", state.assessDate || ""]);
+  rows.push(["Exported", new Date().toISOString()]);
+  rows.push([]);
+  rows.push(["Function", "Category", "Subcategory ID", "Description", "Current Score", "Target Score", "Gap", "Priority", "Applicable", "Notes"]);
+
+  CSF_DATA.forEach(fn => {
+    fn.categories.forEach(cat => {
+      cat.subcategories.forEach(sc => {
+        const d = state.scores[sc.id];
+        const cur = d.current !== null ? d.current : "";
+        const tgt = d.target !== null ? d.target : "";
+        let gap = "";
+        if (cur !== "" && tgt !== "" && cur !== "na" && tgt !== "na") {
+          gap = parseInt(tgt, 10) - parseInt(cur, 10);
+        }
+        rows.push([
+          fn.name,
+          cat.id + " - " + cat.name,
+          sc.id,
+          '"' + sc.desc.replace(/"/g, '""') + '"',
+          cur,
+          tgt,
+          gap,
+          d.priority,
+          d.applicable ? "Yes" : "No",
+          '"' + (d.notes || "").replace(/"/g, '""') + '"'
+        ]);
+      });
+    });
+  });
+
+  const csvContent = rows.map(r => r.join(",")).join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "nist-csf-assessment-" + (state.assessDate || "export") + ".csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// =====================================================================
+// CLEAR DATA
+// =====================================================================
+document.getElementById("btnClear").addEventListener("click", () => {
+  if (confirm("Are you sure you want to clear ALL assessment data? This cannot be undone.")) {
+    localStorage.removeItem(STORAGE_KEY);
+    state = defaultState();
+    initOverview();
+    renderAssessment();
+    renderTiers();
+    updateLastSaved();
+  }
+});
+
+// =====================================================================
+// INIT
+// =====================================================================
+initOverview();
+renderAssessment();
+renderTiers();
+updateLastSaved();
+</script>
+</body>
+</html>
